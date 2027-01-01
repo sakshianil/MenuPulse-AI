@@ -1,6 +1,6 @@
 # MenuPulse AI
 
-Production-oriented full-stack portfolio project for restaurant delivery intelligence. MenuPulse turns channel, competitor, and menu performance data into validated recommendations and draft experiments through a conversational GLM copilot.
+Full-stack portfolio prototype for restaurant delivery intelligence. MenuPulse turns channel, competitor, and menu performance data into validated recommendations and draft experiments through a conversational GLM copilot.
 
 ![MenuPulse AI dashboard](docs/dashboard.png)
 
@@ -24,7 +24,7 @@ This repository demonstrates the exact combination required for an AI Full Stack
 2. The copilot receives a natural-language business question.
 3. The API sends compact restaurant evidence to GLM.
 4. The answer is parsed into a strict recommendation schema.
-5. Invalid output is repaired once, then falls back safely to a deterministic fixture.
+5. Malformed or schema-invalid output is repaired once; provider failure or repeated invalid output returns a clearly marked deterministic sample (experiment creation disabled for that fallback).
 6. The operator converts the recommendation into a draft experiment.
 
 ## Architecture
@@ -41,12 +41,12 @@ Vue dashboard
           ├── injection / abuse checks
           ├── GLM provider adapter
           ├── Zod structured-output validation
-          └── Prisma → PostgreSQL
+          └── Prisma schema / seed (not live persistence)
 ```
 
 ## Run locally
 
-Requirements: Node 20+, pnpm, Docker.
+Requirements: Node 22+ (CI uses Node 24), pnpm 11.7.0, Docker.
 
 ```bash
 cp .env.example .env
@@ -77,10 +77,10 @@ Keep secrets local. Never commit `.env`.
 - Grounded prompt receives only dashboard evidence
 - Low-temperature generation
 - Zod validation for every model field
-- One repair attempt with validation feedback
+- One repair attempt for malformed JSON or schema-invalid output; no SDK retries
 - Deterministic fallback when provider or schema validation fails
 - Suspicious instruction override patterns return HTTP 422
-- Recommendation confidence and evidence are always visible to the user
+- Recommendation confidence is an uncalibrated estimate; demo and fallback sources are labeled
 - Consequential action creates a draft experiment; it does not silently launch one
 
 ## Commands
@@ -94,7 +94,8 @@ pnpm lint
 
 ## Roadmap
 
-- Auth and organization tenancy
+- Auth and organization tenancy (required before any live deployment)
+- Durable database-backed dashboard and experiment persistence
 - Real delivery-platform ingestion workers
 - Experiment result tracking
 - Redis response caching and distributed rate limits
@@ -103,4 +104,4 @@ pnpm lint
 
 ## Disclaimer
 
-This is an independent portfolio project using synthetic data and generic channel names. It is not affiliated with Pleez, Uber Eats, Glovo, or Z.ai.
+This is an independent portfolio prototype using synthetic data and generic channel names. The dashboard is fixture-backed; draft experiments are returned without durable storage. The Prisma schema and seed demonstrate a proposed data model, not an integrated production database. Live provider integration, tenant isolation, transaction durability and deployment are not validated. The default demo mode and mock-provider tests require no paid API or network calls to a model. It is not affiliated with Pleez, Uber Eats, Glovo, or Z.ai.

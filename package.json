@@ -13,6 +13,6 @@
     "db:seed": "pnpm --filter @menupulse/api prisma:seed"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   }
 }
